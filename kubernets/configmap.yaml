@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: todo-config
+  namespace: todo-app
+
+data:
+  SCYLLA_HOST: scylladb-service
+  SCYLLA_PORT: "9042"
+
+  SCYLLA_KEYSPACE: todo_app
+
+  REDIS_HOST: redis-service
+  REDIS_PORT: "6379"
+
+  CACHE_TTL: "600"

@@ -1,0 +1,48 @@
+body {
+    margin: 0;
+    background: #f4f6f8;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 800px;
+    margin: 30px auto;
+}
+
+h1 {
+    text-align: center;
+    color: #222;
+}
+
+.form {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+button {
+    background: #1976d2;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    cursor: pointer;
+}
+
+.todo-card {
+    background: white;
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.delete-btn {
+    background: red;
+}

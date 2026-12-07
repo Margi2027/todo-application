@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Todo Application</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Todo Application</h1>
+
+    <div class="form">
+
+        <input
+            type="text"
+            id="title"
+            placeholder="Todo Title">
+
+        <textarea
+            id="description"
+            placeholder="Description">
+        </textarea>
+
+        <button onclick="createTodo()">
+            Add Todo
+        </button>
+
+    </div>
+
+    <div id="todo-list">
+    </div>
+
+</div>
+
+<script src="/static/app.js"></script>
+
+</body>
+</html>

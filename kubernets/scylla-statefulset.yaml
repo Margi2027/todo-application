@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: scylladb
+  namespace: todo-app
+
+spec:
+  serviceName: scylladb-service
+
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: scylladb
+
+  template:
+    metadata:
+      labels:
+        app: scylladb
+
+    spec:
+      containers:
+      - name: scylladb
+
+        image: scylladb/scylla:latest
+
+        ports:
+        - containerPort: 9042
+
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+
+        volumeMounts:
+        - name: scylla-storage
+          mountPath: /var/lib/scylla
+
+  volumeClaimTemplates:
+  - metadata:
+      name: scylla-storage
+
+    spec:
+      accessModes:
+      - ReadWriteOnce
+
+      resources:
+        requests:
+          storage: 100Mi
