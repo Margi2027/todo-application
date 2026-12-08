@@ -13,18 +13,18 @@ spec:
       app: todo-app
 
   template:
-
     metadata:
       labels:
         app: todo-app
 
     spec:
-
       containers:
       - name: todo-app
         image: margi2027/todo-app:latest
+        imagePullPolicy: Always 
         ports:
         - containerPort: 8000
+       
         envFrom:
         - configMapRef:
             name: todo-config

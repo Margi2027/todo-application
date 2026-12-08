@@ -8,7 +8,8 @@ metadata:
 spec:
   selector:
     app: todo-app
+
   ports:
   - port: 8000
     targetPort: 8000
-  type: NodePort
+  type: ClusterIP

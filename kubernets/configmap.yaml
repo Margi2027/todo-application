@@ -6,6 +6,7 @@ metadata:
   namespace: todo-app
 
 data:
+  APP_NAME: Todo API
   SCYLLA_HOST: scylladb-service
   SCYLLA_PORT: "9042"
 
