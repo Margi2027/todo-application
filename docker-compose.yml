@@ -49,12 +49,6 @@ services:
     mem_reservation: 128m
     cpus: 1.0
 
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-
   redis:
     image: redis:7
     container_name: redis-todo
