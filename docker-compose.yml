@@ -1,8 +1,12 @@
 services:
-
   app:
-    build: .
-    container_name: todo-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: todo-app
+    container_name: todo-appp
+    restart: unless-stopped
+    init: true
 
     env_file:
       - .env
@@ -13,55 +17,129 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-
       scylladb:
         condition: service_healthy
 
     networks:
       - todo-network
 
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:size=64M,noexec,nosuid
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+    mem_limit: 512m
+    mem_reservation: 128m
+    cpus: 1.0
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   redis:
     image: redis:7
-    container_name: redis
+    container_name: redis-todo
+    restart: unless-stopped
 
     ports:
       - "6375:6379"
 
+    command:
+      - redis-server
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - noeviction
+
     volumes:
       - redis-data:/data
-
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
     networks:
       - todo-network
 
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    mem_limit: 384m
+    mem_reservation: 128m
+    cpus: 0.5
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   scylladb:
-    image: scylladb/scylla
-    container_name: scylladb
+    image: scylladb/scylla:6.2
+    container_name: scylladb-todo
+    restart: unless-stopped
 
     ports:
-      - "9042:9042"
+      - "9096:9042"
+
+    command:
+      - --smp
+      - "1"
+      - --memory
+      - "3G"
+      - --overprovisioned
+      - "1"
 
     volumes:
       - scylla-data:/var/lib/scylla
 
-    healthcheck:
-      test: ["CMD-SHELL", "cqlsh -e 'DESCRIBE KEYSPACES' || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 20
-      start_period: 60s
-
     networks:
       - todo-network
 
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'cqlsh "$$(hostname -i)" -e "DESCRIBE KEYSPACES" >/dev/null 2>&1'
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 90s
+
+    mem_limit: 6g
+    mem_reservation: 3g
+    cpus: 2.0
+
 networks:
   todo-network:
+    driver: bridge
 
 volumes:
   redis-data:
+    external: true
+    name: todo-redis-data
+
   scylla-data:
+    external: true
+    name: todo-scylla-data
